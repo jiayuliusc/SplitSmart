@@ -15,6 +15,7 @@ records, Firestore rules/indexes, or dependencies changed.
 | Backend Auth/group/financial/reminder emulator suites | PASS: 42 tests |
 | Diagnostic server read and infrastructure permission checks | PASS |
 | ReminderDemoTest on Pixel 9 API 35 | PASS: real two-account send/inbox/read/unread flow |
+| Complete Android instrumentation suite on Pixel 9 API 35 | PASS: 37 tests, zero failures |
 | Full app force-stop/relaunch | PASS: sender, amount, and read state retained; unread restored |
 
 The reminder backend suite covers auth/profile readiness, current membership,
@@ -51,6 +52,7 @@ GCLOUD_PROJECT=demo-splitsmart FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_A
 adb install -r app/build/outputs/apk/local/debug/app-local-debug.apk
 adb install -r app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk
 adb shell am instrument -w -e class edu.usc.splitsmart.reminders.ReminderDemoTest edu.usc.splitsmart.local.test/androidx.test.runner.AndroidJUnitRunner
+adb shell am instrument -w edu.usc.splitsmart.local.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 ## Recipient-created settlements - November 11, 2026
