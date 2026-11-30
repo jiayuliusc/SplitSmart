@@ -8,6 +8,7 @@ import {actorFromAuth, handle, IdentityGroupCall} from "./identity/handlers";
 import {handleExpenseCall, FinancialCall} from "./expenses/handlers";
 import {httpsError} from "./infrastructure/errors";
 import {finishDeletion} from "./groups/cleanup";
+import {handleReminderCall, ReminderCall} from "./reminders/handlers";
 
 initializeApp();
 const db = getFirestore();
@@ -41,6 +42,16 @@ export const createSettlement = expenseCallable("createSettlement");
 export const updateSettlement = expenseCallable("updateSettlement");
 export const deleteSettlement = expenseCallable("deleteSettlement");
 export const getGroupLedger = expenseCallable("getGroupLedger");
+
+function reminderCallable(operation: ReminderCall) {
+  return onCall({region: "us-central1", timeoutSeconds: 60, memory: "512MiB"}, async request => {
+    try { return await handleReminderCall(db, actorFromAuth(request.auth), operation, request.data); }
+    catch (error) { throw httpsError(error); }
+  });
+}
+export const sendPaymentReminder = reminderCallable("sendPaymentReminder");
+export const getReceivedReminders = reminderCallable("getReceivedReminders");
+export const setReminderReadState = reminderCallable("setReminderReadState");
 
 export const cleanupDeletedGroup = onDocumentCreated({document: "groupDeletionJobs/{groupId}",
   region: "us-central1", retry: true, timeoutSeconds: 540, memory: "512MiB"},

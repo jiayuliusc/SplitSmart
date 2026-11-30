@@ -1,5 +1,58 @@
 # Verification record
 
+## In-app payment reminders - November 30, 2026
+
+Implements the TA's five reminder requirements: eligible group-member sending,
+a received-reminders inbox, sender/amount/group display, explicit read/unread
+controls, and persistent Firestore storage. No financial formulas, existing
+records, Firestore rules/indexes, or dependencies changed.
+
+| Check | Result |
+| --- | --- |
+| App and instrumentation APK builds; strict lint | PASS |
+| Java unit tests | PASS: 141 tests, zero failures/errors (9 reminder tests) |
+| TypeScript contract and financial validation tests | PASS: 9 tests |
+| Backend Auth/group/financial/reminder emulator suites | PASS: 42 tests |
+| Diagnostic server read and infrastructure permission checks | PASS |
+| ReminderDemoTest on Pixel 9 API 35 | PASS: real two-account send/inbox/read/unread flow |
+| Full app force-stop/relaunch | PASS: sender, amount, and read state retained; unread restored |
+
+The reminder backend suite covers auth/profile readiness, current membership,
+self/zero/reversed debt, stale revisions, spoofed fields, concurrent send retries,
+recipient privacy, immutable financial/group data, explicit read-state retries,
+default-deny client reads/writes, complete inbox ordering across groups, and
+historical messages after payment and group deletion. Java tests cover malformed
+wire data, exact saved retries, double taps, account changes, stale callbacks,
+refresh errors, and preservation of pending writes during profile revalidation.
+
+The UI demo creates synthetic Alice/Bob accounts and a shared $50 dinner with a
+$25 debt, confirms sending as Alice, navigates through the groups list to Bob's
+inbox, checks the required labels, marks read, recreates the Activity, signs out/in,
+marks unread, and verifies the ledger is still revision 3 with one expense and no
+settlements. A separate device UI check force-stopped and relaunched the entire
+app with the emulator suite running and confirmed read-state persistence.
+Screenshots: [send](images/reminder-send.png),
+[unread](images/reminder-unread.png), [read](images/reminder-read.png).
+
+Self-review checked authorization, transaction/replay semantics, account/lifecycle
+handling, and financial isolation. A review finding was fixed before submission:
+temporary profile revalidation must hide private content while retaining an
+ambiguous pending mutation. A dedicated regression test covers that behavior.
+The complete-inbox query deliberately assumes small course-project datasets.
+Initial attempts on the saved Medium Phone AVD failed on local networking/device
+startup; successful device verification used the reference Pixel 9 AVD.
+
+Commands used (Firebase emulators running for device and backend tests):
+
+```bash
+npm run check:contracts
+GCLOUD_PROJECT=demo-splitsmart FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 node --test functions/test/identity-groups.emulator.test.cjs functions/test/balances-ledger.emulator.test.cjs functions/test/settlements.emulator.test.cjs functions/test/reminders.emulator.test.cjs
+./gradlew :app:assembleLocalDebug :app:assembleLocalDebugAndroidTest :app:testLocalDebugUnitTest :app:lintLocalDebug --offline
+adb install -r app/build/outputs/apk/local/debug/app-local-debug.apk
+adb install -r app/build/outputs/apk/androidTest/local/debug/app-local-debug-androidTest.apk
+adb shell am instrument -w -e class edu.usc.splitsmart.reminders.ReminderDemoTest edu.usc.splitsmart.local.test/androidx.test.runner.AndroidJUnitRunner
+```
+
 ## Recipient-created settlements - November 11, 2026
 
 Branch `feature/history-monthly-summary`, based on merged `main` at `937c64d`.

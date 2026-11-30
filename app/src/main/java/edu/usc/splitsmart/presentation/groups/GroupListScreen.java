@@ -35,6 +35,7 @@ public final class GroupListScreen extends ProtectedScreen {
         });
         findViewById(R.id.groups_create).setOnClickListener(v -> child.launch(new Intent(this, CreateGroupScreen.class)));
         findViewById(R.id.groups_profile).setOnClickListener(v -> startActivity(new Intent(this, ProfileScreen.class)));
+        findViewById(R.id.groups_reminders).setOnClickListener(v -> startActivity(new Intent(this, edu.usc.splitsmart.presentation.reminders.RemindersScreen.class)));
         findViewById(R.id.groups_refresh).setOnClickListener(v -> model.refresh());
         findViewById(R.id.identity_logout).setOnClickListener(v -> session.signOut()); protect();
     }

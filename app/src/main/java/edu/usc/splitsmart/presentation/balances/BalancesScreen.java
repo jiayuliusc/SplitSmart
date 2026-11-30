@@ -9,6 +9,9 @@ import java.time.format.DateTimeFormatter;
 import edu.usc.splitsmart.presentation.settlements.SettlementFormScreen;
 import edu.usc.splitsmart.presentation.expenses.CreateExpenseScreen;
 import edu.usc.splitsmart.presentation.expenses.ExpenseDetailScreen;
+import edu.usc.splitsmart.presentation.reminders.ReminderSendViewModel;
+import androidx.activity.OnBackPressedCallback;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import android.view.View;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -27,6 +30,7 @@ import edu.usc.splitsmart.presentation.navigation.NavigationContract;
 public final class BalancesScreen extends ProtectedScreen {
     private BalancesViewModel model;
     private String groupId;
+    private ReminderSendViewModel reminder;
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); screen(R.layout.screen_balances);
         ViewCompat.setAccessibilityHeading(findViewById(R.id.balances_title),true);
@@ -42,15 +46,29 @@ public final class BalancesScreen extends ProtectedScreen {
         model=new ViewModelProvider(this,new FeatureFactory(this,getIntent().getExtras(),
             saved -> new BalancesViewModel(saved,services().settlements(),services().groups(),services().groupUpdates(),id))).get(BalancesViewModel.class);
         bindErrors(model);
+        reminder = new ViewModelProvider(this, new FeatureFactory(this, getIntent().getExtras(),
+            saved -> new ReminderSendViewModel(saved, services().reminders()))).get(ReminderSendViewModel.class);
+        bindErrors(reminder);
+        reminder.busy.observe(this, busy -> reminderControls());
+        reminder.sent.observe(this, sent -> {
+            if (sent != null) { model.message.setValue(getString(R.string.reminder_sent)); reminder.sent.setValue(null); }
+        });
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (reminder.isBusy() || reminder.pending()) model.message.setValue(getString(R.string.identity_pending_navigation));
+                else finish();
+            }
+        });
         model.content.observe(this,this::render);
         model.busy.observe(this,busy -> {
             show(R.id.feature_progress,Boolean.TRUE.equals(busy));
             findViewById(R.id.balances_refresh).setEnabled(!Boolean.TRUE.equals(busy));
             findViewById(R.id.balances_add_settlement).setEnabled(!Boolean.TRUE.equals(busy));
-            findViewById(R.id.balances_add_expense).setEnabled(!Boolean.TRUE.equals(busy)); status();
+            findViewById(R.id.balances_add_expense).setEnabled(!Boolean.TRUE.equals(busy)); status(); reminderControls();
         });
         model.message.observe(this,message -> status());
         findViewById(R.id.balances_refresh).setOnClickListener(v -> model.refresh());
+        findViewById(R.id.reminder_send_retry).setOnClickListener(v -> reminder.retry());
         findViewById(R.id.balances_add_settlement).setOnClickListener(v -> paymentForm(null));
         findViewById(R.id.balances_add_expense).setOnClickListener(v -> startActivity(new Intent(this,CreateExpenseScreen.class).putExtra(NavigationContract.GROUP_ID,groupId)));
         protect();
@@ -97,6 +115,14 @@ public final class BalancesScreen extends ProtectedScreen {
             }
             amountView.setTextColor(getColor(pair.netCents()>0 ? R.color.balance_receive : pair.netCents()<0 ? R.color.balance_owe : R.color.balance_muted));
             row.setContentDescription(getString(R.string.balances_row_accessibility,name,direction,amount));
+            View send = row.findViewById(R.id.balance_send_reminder);
+            send.setVisibility(pair.netCents() > 0 ? View.VISIBLE : View.GONE);
+            send.setContentDescription(getString(R.string.reminder_send_accessibility, name));
+            send.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setMessage(getString(R.string.reminder_confirm, name, amount, content.groupName()))
+                .setNegativeButton(R.string.reminder_cancel, null)
+                .setPositiveButton(R.string.reminder_send, (dialog, which) -> reminder.send(groupId, pair.otherUserId(), summary.revision()))
+                .show());
             rows.addView(row);
         }
         show(R.id.balances_settlements_empty,content.settlements().isEmpty());
@@ -124,6 +150,20 @@ public final class BalancesScreen extends ProtectedScreen {
                 .putExtra(NavigationContract.GROUP_ID,groupId).putExtra(NavigationContract.EXPENSE_ID,expense.expenseId())));
             expenseRows.addView(row);
         }
+        reminderControls();
+    }
+    private void reminderControls() {
+        if (reminder == null || model == null) return;
+        boolean locked = reminder.isBusy() || reminder.pending();
+        boolean enabled = !locked && !model.isBusy();
+        LinearLayout rows = findViewById(R.id.balances_rows);
+        for (int i = 0; i < rows.getChildCount(); i++) rows.getChildAt(i).findViewById(R.id.balance_send_reminder).setEnabled(enabled);
+        findViewById(R.id.balances_refresh).setEnabled(enabled);
+        findViewById(R.id.balances_add_expense).setEnabled(enabled);
+        findViewById(R.id.balances_add_settlement).setEnabled(enabled);
+        show(R.id.reminder_send_retry, reminder.pending());
+        findViewById(R.id.reminder_send_retry).setEnabled(!reminder.isBusy());
+        show(R.id.feature_progress, model.isBusy() || reminder.isBusy());
     }
     private void paymentForm(String settlementId) {
         Intent intent=new Intent(this,SettlementFormScreen.class).putExtra(NavigationContract.GROUP_ID,groupId);
@@ -134,8 +174,15 @@ public final class BalancesScreen extends ProtectedScreen {
         return NumberFormat.getCurrencyInstance(Locale.US).format(BigDecimal.valueOf(cents,2));
     }
     @Override protected void onAuthorized(User user) {
-        if(getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED))model.activate(user.uid());
+        if(getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED)) { model.activate(user.uid()); reminder.activate(user.uid()); }
     }
-    @Override protected void onPause() {super.onPause();if(model!=null)model.pause();}
-    @Override protected void onAccessLost() { if (model != null) model.clear(); }
+    @Override protected void onPause() {super.onPause();if(model!=null)model.pause();if(reminder!=null)reminder.pause();}
+    @Override protected void onAccessLost() {
+        if (model != null) model.clear();
+        if (reminder != null) {
+            var access = session.access.getValue();
+            if (access != null && (access.signedOut() || access.incomplete())) reminder.clear();
+            else reminder.pause();
+        }
+    }
 }

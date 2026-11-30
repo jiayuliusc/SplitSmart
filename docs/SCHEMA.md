@@ -1,5 +1,26 @@
 # Shared schema — contract baseline v1
 
+## Project 2.5 additive reminder schema
+
+`reminders/{reminderId}` is a new top-level collection. Existing records need no
+migration. The server stores `schemaVersion: 1`, `senderId`, `recipientId`,
+`groupId`, `senderName`, `groupName`, positive safe-integer `amountCents`,
+`currency: "USD"`, `isRead` (initially false), and Firestore timestamps `createdAt`
+and `updatedAt`. Names and amount are snapshots at send time. The document ID is
+returned as `reminderId`; wire cents are canonical decimal strings and wire times
+use the existing seconds/nanoseconds representation. Android uses the immutable
+`PaymentReminder` record with `long` cents and `Instant` timestamps.
+
+Only server callables access this collection; both Firestore rulesets already
+deny direct client reads and writes. The inbox uses recipient equality and sorts
+by `(createdAt, reminderId)` descending in the handler. No composite index is
+required. It returns the complete recipient-scoped list, assuming small
+course-project inboxes; pagination would be needed for substantially larger usage.
+Read/unread updates do not affect ordering, financial group revisions, or balances.
+Historical reminders remain readable and markable after their group is deleted.
+
+## Original baseline
+
 This is the canonical v1 coordination contract. The Java records and TypeScript
 shapes exist. Identity/group services, persistence and callables are implemented;
 financial algorithms and handlers are not. Product writes remain denied. Only

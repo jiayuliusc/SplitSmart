@@ -19,6 +19,29 @@ Tap any transaction for its complete details. Monthly summary shows a selected m
 count, total group spending and per-category totals; settlements are excluded.
 X06 email verification and other optional features remain outside this scope.
 
+Project 2.5 adds **in-app payment reminders**. On a group's balances screen, a
+member who owes you money has a **Send reminder** button. Confirm to send their
+full current debt in that group. Open **Reminders** from the groups list to view
+received reminders across groups, including sender, group, amount when sent, time,
+and read/unread state. **Mark read** and **Mark unread** persist in Firestore.
+Refresh or reopen the inbox to receive new reminders. Sending a reminder never
+changes balances. Historical amounts and labels remain unchanged after payment,
+renaming, or group deletion. Only the recipient can view or mark their reminders.
+
+For a reproducible two-account reminder demo, start Firebase emulators and an API
+35 Android Virtual Device, then run:
+
+```bash
+./gradlew :app:connectedLocalDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=edu.usc.splitsmart.reminders.ReminderDemoTest
+```
+
+The test creates synthetic Alice/Bob accounts and a $25 debt, sends through the
+confirmation dialog, opens Bob's inbox through the groups list, checks read/unread
+state across Activity recreation and sign-out/in, and checks that balances stay
+unchanged. Screenshots are saved as `reminder-*.png` in the device's Download
+directory. The local Firebase database survives app restarts while the emulator
+suite is running; its existing reset-on-emulator-restart behavior still applies.
+
 Local development uses Firebase emulators under **`demo-splitsmart`**. It needs
 neither a Firebase account nor cloud credentials, `google-services.json`, billing,
 or a service account. The first dependency/emulator download needs internet.
@@ -143,6 +166,8 @@ All emulators bind to host loopback.
 Seven identity/group callables, createExpense/updateExpense/deleteExpense,
 getGroupLedger, createSettlement/updateSettlement/deleteSettlement and
 cleanupDeletedGroup should be discovered.
+A further three reminder callables should be discovered: sendPaymentReminder,
+getReceivedReminders, and setReminderReadState.
 A missing handler or Functions build/load error is a failure. No login is needed for this
 demo project. Ctrl+C stops the suite. Local data is intentionally ephemeral:
 restart and reseed to reset. No user data is imported or exported by default.

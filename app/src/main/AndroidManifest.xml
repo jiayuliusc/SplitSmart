@@ -32,6 +32,7 @@
         <activity android:name=".presentation.identity.CompleteProfileScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.identity.PasswordResetScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.identity.ProfileScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
+        <activity android:name=".presentation.reminders.RemindersScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.groups.GroupListScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.groups.CreateGroupScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.groups.GroupDetailScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
