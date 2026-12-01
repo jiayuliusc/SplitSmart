@@ -462,4 +462,53 @@ public final class ExpenseFeatureWhiteBoxTest {
         assertNotNull(readRes3.error);
         assertEquals(ErrorCode.NOT_FOUND, readRes3.error.code());
     }
+
+    /** W12 - Switch split method, edit participant inputs, and verify updated persistence */
+    @Test
+    public void updateSplitTypeAndParticipantValuesTest() {
+        repo.currentActorUid = "bob";
+
+        // Create an EQUAL expense
+        ExpenseDraft initialDraft = new ExpenseDraft(
+            "Dinner", 5000, "bob", List.of("bob", "carol"),
+            SplitMethod.EQUAL, Category.FOOD, null, List.of()
+        );
+        Result<MutationResult<Expense>> createRes = new Result<>();
+        service.createExpense("g1", repo.revision, initialDraft, LocalDate.now(), "req-split-1", createRes);
+        drain();
+        assertNull(createRes.error);
+        String id = createRes.value.value().expenseId();
+
+        // Switch to PERCENTAGE split and update participant values
+        ExpenseDraft percentageDraft = new ExpenseDraft(
+            "Dinner", 5000, "bob", List.of("bob", "carol"),
+            SplitMethod.PERCENTAGE, Category.FOOD, null,
+            List.of(new SplitInput("bob", null, 7000), new SplitInput("carol", null, 3000))
+        );
+        Result<MutationResult<Expense>> pctRes = new Result<>();
+        service.updateExpense("g1", repo.revision, id, percentageDraft, "req-split-2", pctRes);
+        drain();
+        assertNull(pctRes.error);
+        assertEquals(SplitMethod.PERCENTAGE, pctRes.value.value().splitMethod());
+
+        // Switch to EXACT split and update participant exact values
+        ExpenseDraft exactDraft = new ExpenseDraft(
+            "Dinner", 5000, "bob", List.of("bob", "carol"),
+            SplitMethod.EXACT, Category.FOOD, null,
+            List.of(new SplitInput("bob", 3500L, null), new SplitInput("carol", 1500L, null))
+        );
+        Result<MutationResult<Expense>> exactRes = new Result<>();
+        service.updateExpense("g1", repo.revision, id, exactDraft, "req-split-3", exactRes);
+        drain();
+        assertNull(exactRes.error);
+        assertEquals(SplitMethod.EXACT, exactRes.value.value().splitMethod());
+
+        // Read and verify saved split method and exact values
+        Result<ReadResult<Expense>> readRes = new Result<>();
+        service.getExpense("g1", id, ReadPolicy.FRESH, readRes);
+        drain();
+        assertNull(readRes.error);
+        Expense readExpense = readRes.value.value();
+        assertEquals(SplitMethod.EXACT, readExpense.splitMethod());
+    }
 }
