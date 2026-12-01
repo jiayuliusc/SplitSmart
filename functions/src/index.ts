@@ -10,6 +10,8 @@ import {httpsError} from "./infrastructure/errors";
 import {finishDeletion} from "./groups/cleanup";
 import {handleReminderCall, ReminderCall} from "./reminders/handlers";
 
+import {handleRecurringCall, RecurringCall} from "./recurring/handlers";
+
 initializeApp();
 const db = getFirestore();
 const auth = getAuth();
@@ -56,3 +58,18 @@ export const setReminderReadState = reminderCallable("setReminderReadState");
 export const cleanupDeletedGroup = onDocumentCreated({document: "groupDeletionJobs/{groupId}",
   region: "us-central1", retry: true, timeoutSeconds: 540, memory: "512MiB"},
 async event => { await finishDeletion(db, event.params.groupId); });
+
+function recurringCallable(operation: RecurringCall) {
+  return onCall({region: "us-central1", timeoutSeconds: 60, memory: "512MiB"}, async request => {
+    try { return await handleRecurringCall(db, actorFromAuth(request.auth), operation, request.data); }
+    catch (error) { throw httpsError(error); }
+  });
+}
+export const createRecurringBill = recurringCallable("createRecurringBill");
+export const getRecurringBills = recurringCallable("getRecurringBills");
+export const getRecurringBillDetail = recurringCallable("getRecurringBillDetail");
+export const updateRecurringBill = recurringCallable("updateRecurringBill");
+export const setRecurringBillState = recurringCallable("setRecurringBillState");
+export const prepareRecurringOccurrence = recurringCallable("prepareRecurringOccurrence");
+export const postRecurringOccurrence = recurringCallable("postRecurringOccurrence");
+export const skipRecurringOccurrence = recurringCallable("skipRecurringOccurrence");

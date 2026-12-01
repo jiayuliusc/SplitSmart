@@ -325,3 +325,52 @@ compilation (cloud used synthetic properties only), emulator routing, and the
 signed-out diagnostic read. The November 2 contract baseline added 5 Java and 3
 TypeScript shared-fixture checks. Those commits intentionally contained no product
 implementation; the feature results above supersede that limitation for this scope.
+
+
+## Recurring bills verification - December 1, 2026
+
+This section adds current recurring-bill coverage to the earlier baseline record.
+Local verification used the existing API 33 Android 13 arm64 Pixel 4 AVD, the
+pinned Android build toolchain, and the demo Firebase emulators. No cloud resources
+were deployed. New dependencies were not required.
+
+- Android local debug build, all 160 JVM unit tests, and lint passed.
+- TypeScript build and all 11 contract/calendar tests passed.
+- The complete Firebase emulator suite passed all 50 tests/subtests. Coverage
+  includes creator/member authorization, read-only queries, stable pagination,
+  immutable prepared defaults, exact retry replay, concurrent post/skip/end/edit,
+  financial overflow rollback, revision exhaustion, deleted expense links and
+  restart-safe cleanup of nested recurring records.
+- The complete Android run passed the 37 existing regression cases after fixing
+  an offscreen split-selector click in Feature3EspressoTest. Its new recurring
+  test initially selected the previous list Activity before detail navigation
+  finished; the failure screenshot showed the correct member detail screen.
+  The helper now distinguishes list and detail modes. The corrected recurring
+  scenario passed in focused reruns, including the final labeled-field UI.
+  All 38 instrumented cases therefore have passing coverage across these runs;
+  a full 38-case run was not repeated after the test-only helper correction.
+
+The real two-account recurring scenario checks create-form and review-form
+recreation, no debt before posting, an occurrence-only amount override, unchanged
+saved defaults, one posted expense, pause/resume, live list updates and a second
+client posting while a review remains open. It verifies a member cannot edit or
+review a due, unposted bill and that unposted schedules do not affect balances.
+Calendar boundaries and multi-date pause backlogs use deterministic unit/backend
+clock fixtures rather than waiting for calendar dates on a device.
+
+Screenshots of empty/list, creation/date preview, review/shares, posted/paused,
+second-client resolution, and member-only states were captured and visually
+inspected. Date and time-zone fields use persistent Material labels. Screenshots
+are copied to the device Download directory as recurring-*.png. Test-emulator
+animation settings were temporarily disabled for the software-rendered device
+run and restored afterward.
+
+Reproduce focused device coverage with Firebase emulators running:
+
+```bash
+./gradlew :app:connectedLocalDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=edu.usc.splitsmart.recurring.RecurringBillsScreenTest
+```
+
+API 35, physical devices, production Firebase authorization/connectivity,
+notifications and automatic posting were not exercised for this feature. The
+first release requires explicit creator review and posting.

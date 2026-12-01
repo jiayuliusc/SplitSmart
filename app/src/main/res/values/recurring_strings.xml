@@ -1,0 +1,21 @@
+<resources>
+    <string name="recurring_title">Recurring bills</string>
+    <string name="recurring_intro">Review scheduled bills before adding them to expenses.</string>
+    <string name="recurring_add">Add recurring bill</string>
+    <string name="recurring_refresh">Refresh</string>
+    <string name="recurring_ended">Include ended</string>
+    <string name="recurring_more">Load more</string>
+    <string name="recurring_review">Review next due bill</string>
+    <string name="recurring_edit">Edit schedule</string>
+    <string name="recurring_pause">Pause schedule</string>
+    <string name="recurring_end">End schedule</string>
+    <string name="recurring_skip">Skip this occurrence</string>
+    <string name="recurring_date">First due date (YYYY-MM-DD)</string>
+    <string name="recurring_zone">Schedule time zone</string>
+    <string name="recurring_frequency">Frequency</string>
+    <string name="recurring_footer">Bills are added to expenses only after you review and post them.</string>
+    <string name="recurring_summary_status">%1$s\n%2$s</string>
+    <string name="recurring_compare">Compare updated schedule</string>
+    <string name="recurring_view">View details</string>
+    <string name="recurring_review_short">Review bill</string>
+</resources>

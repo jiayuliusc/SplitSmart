@@ -201,3 +201,38 @@ includes every other member, including zero balances. `MonthlySummary` contains
 all five category map keys, including zero values; expense count and totals exclude
 settlements. The month uses immutable localDate, not a timezone conversion of
 createdAt. Constructors do not compute these projections.
+
+
+## Recurring bills (additive)
+
+Recurring records are accessed through authenticated callables. Direct client reads
+and writes remain denied. Existing expenses and settlement wire fields are unchanged.
+All wire cents and versions are bounded canonical decimal strings. Dates are ISO
+local calendar dates, timestamps use the existing seconds/nanoseconds wire format.
+
+`groups/{groupId}/recurringBills/{billId}` stores `schemaVersion: 1`, `currency:
+"USD"`, immutable `creatorId`, `defaultDraft` (existing ExpenseDraft wire shape),
+`anchorDate`, `frequency` (`WEEKLY` or `MONTHLY`), IANA `timeZone`, `state` (`ACTIVE`,
+`PAUSED`, `ENDED`), integer `templateVersion`, `createdAt`, and `updatedAt`.
+`pausedAt` and `endedAt` are lifecycle timestamps when applicable. Calendar settings
+are immutable after creation; default expense fields may be edited by the creator.
+
+Internal scheduling fields `activeIndex`, `closedCount`, and nullable
+`oldestClosedIndex` identify unresolved anchored dates. Child `segments/{segmentId}`
+records store `schemaVersion`, `start`, and exclusive `end` indices for outstanding
+pre-pause backlog. Consuming a date shortens/deletes the segment. Resume advances
+the active index past the resume date, excluding paused dates without creating a
+record for every skipped calendar date. Old resolved segments do not accumulate.
+
+`occurrences/{YYYY-MM-DD}` children store `schemaVersion`, `scheduledDate`, a frozen
+`defaultDraft`, `templateVersion` at preparation, `state` (`PENDING`, `POSTED`,
+`SKIPPED`), and `createdAt`. Resolved records add `resolvedAt` and `resolverId`;
+posted records add `expenseId`. Ending a template projects pending occurrences as
+skipped without an unbounded rewrite. Deleted posted expenses are shown as deleted
+links; their occurrence remains resolved.
+
+Read projections add `billId`, `groupId`, server-evaluated `today`, nullable
+`nextDueDate`, and `dueCount` (capped at 1000, displayed as 1000+). Bill pages and occurrence history are bounded to 50
+items and return `nextCursor`; reads never prepare occurrences or create expenses.
+The cursor is a bill ID for lists and scheduled date for descending history.
+Group deletion removes occurrence/segment descendants before deleting templates.

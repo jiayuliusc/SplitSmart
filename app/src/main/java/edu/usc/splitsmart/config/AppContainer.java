@@ -15,6 +15,7 @@ import edu.usc.splitsmart.service.groups.DefaultGroupService;
 import edu.usc.splitsmart.service.groups.DefaultGroupUpdatesService;
 import edu.usc.splitsmart.service.settlements.DefaultSettlementService;
 import edu.usc.splitsmart.service.reminders.DefaultReminderService;
+import edu.usc.splitsmart.service.recurring.DefaultRecurringBillService;
 
 /** Manual dependency wiring; add agreed repository/service instances as features arrive. */
 public final class AppContainer implements FeatureServices {
@@ -27,6 +28,7 @@ public final class AppContainer implements FeatureServices {
     private final GroupUpdatesService groupUpdates;
     private final HistoryService history;
     private final ReminderService reminders;
+    private final RecurringBillService recurringBills;
 
     AppContainer(Context context) {
         firebaseClients = new FirebaseClients(context);
@@ -40,6 +42,7 @@ public final class AppContainer implements FeatureServices {
         groups = new DefaultGroupService(new FirebaseGroupRepository(repositories), delivery);
         FirebaseExpenseRepository expenseRepo = new FirebaseExpenseRepository(repositories);
         reminders = new DefaultReminderService(new FirebaseReminderRepository(repositories));
+        recurringBills = new DefaultRecurringBillService(new FirebaseRecurringBillRepository(repositories), delivery);
         expenses = new DefaultExpenseService(expenseRepo, expenseRepo, delivery);
         settlements = new DefaultSettlementService(new FirebaseSettlementRepository(repositories,expenseRepo),expenseRepo,delivery);
         groupUpdates = new DefaultGroupUpdatesService(new FirebaseGroupUpdatesRepository(repositories),delivery);
@@ -62,4 +65,5 @@ public final class AppContainer implements FeatureServices {
     @Override public GroupUpdatesService groupUpdates() { return groupUpdates; }
     @Override public HistoryService history() { return history; }
     @Override public ReminderService reminders() { return reminders; }
+    @Override public RecurringBillService recurringBills() { return recurringBills; }
 }

@@ -42,5 +42,7 @@
         <activity android:name=".presentation.settlements.SettlementFormScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.history.SettlementDetailScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
         <activity android:name=".presentation.history.MonthlySummaryScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
+        <activity android:name=".presentation.recurring.RecurringBillsScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
+        <activity android:name=".presentation.recurring.RecurringFormScreen" android:exported="false" android:theme="@style/Theme.SplitSmart.Feature" />
     </application>
 </manifest>

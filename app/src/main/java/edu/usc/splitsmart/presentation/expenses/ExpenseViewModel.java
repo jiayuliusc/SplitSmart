@@ -66,6 +66,22 @@ public final class ExpenseViewModel extends FeatureViewModel {
         if (pending()) { message.setValue(""); this.error.setValue(error); busy.setValue(false); }
         else failed(error);
     }
+    /** Schedule editors need a fresh revision and roster without downloading the financial ledger. */
+    public void loadEditorGroup() {
+        if (isBusy()) return;
+        start(); group.setValue(null);
+        track(groups.getGroup(groupId, ReadPolicy.FRESH, new Callback<>() {
+            @Override public void onSuccess(ReadResult<Group> result) {
+                track(groups.getMemberProfiles(groupId, ReadPolicy.FRESH, new Callback<>() {
+                    @Override public void onSuccess(ReadResult<List<MemberProfile>> profiles) {
+                        members.setValue(profiles.value()); group.setValue(result.value()); busy.setValue(false);
+                    }
+                    @Override public void onError(AppError failure) { readFailed(failure); }
+                }));
+            }
+            @Override public void onError(AppError failure) { readFailed(failure); }
+        }));
+    }
     public void refreshLedger() { loadGroup(); }
     public void loadExpense(String expenseId) {
         selectedExpenseId = expenseId;
@@ -132,7 +148,7 @@ public final class ExpenseViewModel extends FeatureViewModel {
         String key = intent(mutation.operation(), mutation.save().toArray(new String[0]));
         replay(mutation, key);
     }
-    private static ExpenseDraft draft(String title, String amount, String payerId,
+    static ExpenseDraft draft(String title, String amount, String payerId,
                                       List<String> participants, SplitMethod method, List<SplitInput> inputs,
                                       Category category, String note) {
         if (payerId == null || participants == null || method == null || inputs == null || category == null) {
@@ -149,6 +165,10 @@ public final class ExpenseViewModel extends FeatureViewModel {
         if (saved.contains("draft:initialized")) return;
         ExpenseDraft draft = ExpenseIntent.draftFrom(expense);
         saved.set("draft:original", new ExpenseIntent("update", 0, expense.expenseId(), null, draft).save());
+        initializeDraft(draft);
+    }
+    public void initializeDraft(ExpenseDraft draft) {
+        if (saved.contains("draft:initialized")) return;
         editDraft("title", draft.title());
         editDraft("amount", BigDecimal.valueOf(draft.amountCents(), 2).toPlainString());
         editDraft("payer", draft.payerId());

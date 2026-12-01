@@ -5,7 +5,7 @@ import java.util.*;
 import edu.usc.splitsmart.domain.model.*;
 
 /** Complete immutable write input, persisted as Bundle-compatible strings for exact retries. */
-record ExpenseIntent(String operation, long revision, String expenseId, LocalDate date, ExpenseDraft draft) {
+public record ExpenseIntent(String operation, long revision, String expenseId, LocalDate date, ExpenseDraft draft) {
     static ExpenseDraft draftFrom(Expense expense) {
         List<SplitInput> inputs = new ArrayList<>();
         if (expense.splitMethod() != SplitMethod.EQUAL) {
@@ -18,7 +18,7 @@ record ExpenseIntent(String operation, long revision, String expenseId, LocalDat
         return new ExpenseDraft(expense.title(), expense.amountCents(), expense.payerId(), expense.participantIds(),
             expense.splitMethod(), expense.category(), expense.note(), inputs);
     }
-    ArrayList<String> save() {
+    public ArrayList<String> save() {
         ArrayList<String> fields = new ArrayList<>(Arrays.asList(operation, Long.toString(revision), expenseId,
             date == null ? null : date.toString()));
         if (draft == null) return fields;
@@ -32,7 +32,7 @@ record ExpenseIntent(String operation, long revision, String expenseId, LocalDat
         }
         return fields;
     }
-    static ExpenseIntent restore(List<String> fields) {
+    public static ExpenseIntent restore(List<String> fields) {
         ExpenseDraft draft = null;
         if (fields.size() > 4) {
             int count = Integer.parseInt(fields.get(10));

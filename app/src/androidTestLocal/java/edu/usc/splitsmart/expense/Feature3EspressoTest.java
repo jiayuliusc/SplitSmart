@@ -172,7 +172,7 @@ public final class Feature3EspressoTest {
     }
 
     private void method(String label) throws Exception {
-        onView(withId(R.id.expense_split_method_spinner)).perform(click());
+        onView(withId(R.id.expense_split_method_spinner)).perform(scrollTo(), click());
         onData(is(label)).perform(click());
         await("custom split fields", () -> {
             for (Activity activity : new ArrayList<>(ActivityLifecycleMonitorRegistry.getInstance()

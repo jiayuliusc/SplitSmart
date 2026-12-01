@@ -8,7 +8,7 @@ import edu.usc.splitsmart.domain.model.*;
 final class ExpenseCodec {
     private ExpenseCodec() { }
 
-    private static long cents(Map<?, ?> data, boolean allowZero) {
+    static long cents(Map<?, ?> data, boolean allowZero) {
         String text = IdentityCodec.string(data, "amountCents");
         if (!text.matches("0|[1-9][0-9]*")) throw new IllegalArgumentException("Invalid money");
         long amount = Long.parseLong(text);

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/feature_root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+    <TextView android:id="@+id/feature_brand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/identity_brand" android:textSize="14sp" android:textColor="#30292A" android:layout_marginBottom="12dp"/>
+    <com.google.android.material.button.MaterialButton android:id="@+id/feature_back" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/identity_back" android:textAllCaps="false" android:layout_marginBottom="8dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+    <LinearLayout android:id="@+id/access_gate" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+      <TextView android:id="@+id/access_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/identity_checking" android:textSize="16sp" android:textColor="#30292A" android:layout_marginBottom="12dp"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/access_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/identity_refresh" android:textAllCaps="false" android:layout_marginBottom="8dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/access_logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/identity_logout" android:textAllCaps="false" android:layout_marginBottom="8dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/feature_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+      <TextView android:id="@+id/feature_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/expenses_create_title" android:textSize="30sp" android:textColor="#30292A" android:layout_marginBottom="12dp"/>
+      <TextView android:id="@+id/feature_intro" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/expenses_create_intro" android:textSize="16sp" android:textColor="#30292A" android:layout_marginBottom="12dp"/>
+      <LinearLayout android:id="@+id/recurring_fields" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <include layout="@layout/view_expense_fields"/>
+      </LinearLayout>
+      <TextView android:id="@+id/recurring_frequency_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginTop="8dp" android:text="@string/recurring_frequency"/>
+      <Spinner android:id="@+id/recurring_frequency" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:contentDescription="@string/recurring_frequency"/>
+      <com.google.android.material.textfield.TextInputLayout
+          android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:layout_marginTop="8dp" android:layout_marginBottom="14dp"
+          android:hint="@string/recurring_date" android:id="@+id/recurring_date_layout"
+          style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/recurring_date" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:importantForAutofill="no"
+            android:inputType="date" android:digits="0123456789-" android:minHeight="56dp"/>
+      </com.google.android.material.textfield.TextInputLayout>
+      <com.google.android.material.textfield.TextInputLayout
+          android:layout_width="match_parent" android:layout_height="wrap_content"
+          android:layout_marginTop="8dp" android:layout_marginBottom="14dp"
+          android:hint="@string/recurring_zone" android:id="@+id/recurring_zone_layout"
+          style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/recurring_zone" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:importantForAutofill="no"
+            android:inputType="text" android:minHeight="56dp"/>
+      </com.google.android.material.textfield.TextInputLayout>
+      <TextView android:id="@+id/recurring_schedule_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginTop="8dp"/>
+      <TextView android:id="@+id/recurring_footer" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:layout_marginTop="8dp" android:text="@string/recurring_footer"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/recurring_compare" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/recurring_compare" android:minHeight="48dp" android:textAllCaps="false" android:visibility="gone" style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/recurring_skip" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/recurring_skip" android:minHeight="48dp" android:textAllCaps="false"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/expense_submit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/expenses_add" android:textAllCaps="false" android:layout_marginBottom="8dp"/>
+      <com.google.android.material.button.MaterialButton android:id="@+id/identity_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/identity_retry" android:textAllCaps="false" android:layout_marginBottom="8dp" style="@style/Widget.MaterialComponents.Button.OutlinedButton"/>
+      <ProgressBar android:id="@+id/feature_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="4dp" android:indeterminate="true" android:visibility="gone"/>
+      <TextView android:id="@+id/feature_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/identity_checking" android:textSize="16sp" android:textColor="#30292A" android:layout_marginBottom="12dp"/>
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

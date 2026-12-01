@@ -107,5 +107,7 @@ test('baseline callables retain fixtures and ownership; exports match implemente
     assert.ok(fixture.cases.some(c => c.type === `${name}.request`));
     assert.ok(fixture.cases.some(c => c.type === `${name}.response`));
   }
-  assert.deepEqual(Object.keys(require('../lib/index.js')).sort(), ['completeProfile', 'updateProfileName', 'createGroup', 'addGroupMember', 'updateGroup', 'deleteGroup', 'getGroupMemberProfiles', 'cleanupDeletedGroup', 'createExpense', 'updateExpense', 'deleteExpense', 'getGroupLedger', 'createSettlement', 'updateSettlement', 'deleteSettlement', 'sendPaymentReminder', 'getReceivedReminders', 'setReminderReadState'].sort());
+  assert.deepEqual(Object.keys(require('../lib/index.js')).sort(), ['completeProfile', 'updateProfileName', 'createGroup', 'addGroupMember', 'updateGroup', 'deleteGroup', 'getGroupMemberProfiles', 'cleanupDeletedGroup', 'createExpense', 'updateExpense', 'deleteExpense', 'getGroupLedger', 'createSettlement', 'updateSettlement', 'deleteSettlement', 'sendPaymentReminder', 'getReceivedReminders', 'setReminderReadState',
+    'getRecurringBills', 'getRecurringBillDetail', 'createRecurringBill', 'updateRecurringBill', 'setRecurringBillState',
+    'prepareRecurringOccurrence', 'skipRecurringOccurrence', 'postRecurringOccurrence'].sort());
 });
