@@ -1,5 +1,40 @@
 # Shared contracts — baseline v1
 
+## Project 2.5 reminder extension
+
+Three additive authenticated callable functions use the existing schema version,
+error format, decimal-string money, and timestamp encoding:
+
+| Callable | Request fields after `schemaVersion: 1` | Response fields after `schemaVersion: 1` |
+| --- | --- | --- |
+| `sendPaymentReminder` | `requestId`, `groupId`, `recipientId`, `expectedRevision` (decimal string) | `requestId`, `value: PaymentReminder` |
+| `getReceivedReminders` | None | `reminders: PaymentReminder[]` |
+| `setReminderReadState` | `requestId`, `reminderId`, `isRead` (boolean) | `requestId`, `value: PaymentReminder` |
+
+`PaymentReminder` fields and storage are defined in SCHEMA.md. These additions
+preserve the existing baseline fixture and ownership map. Mutations use the
+existing per-actor mutation receipts: exact retries replay, changed input with
+the same request ID fails, and an old read-state retry cannot undo a later change.
+Reminder mutation results have no `groupRevision` (`MutationResult.groupRevision`
+is null on Android). They never write the financial group revision.
+
+Sending derives the sender from authentication, requires an active shared group
+and complete profile, validates the displayed revision, and computes the positive
+pairwise receivable inside the transaction using the existing complete ledger.
+Self-reminders, nonmembers, zero or reversed debt, and unexpected fields fail.
+The client does not select the amount or sender/name snapshots. Inbox queries
+are scoped to the actor; only the recipient can set an explicit read/unread state.
+Received reminders remain historical snapshots after payment or group deletion.
+
+Android adds `ReminderService` / `ReminderRepository`, a Firebase adapter/codec,
+one inbox Activity, and send actions in existing balance rows. It reuses session
+scoping, protected screens, saved mutation intents, and bounded transport retries.
+Private rows are hidden during access revalidation; ambiguous writes survive
+revalidation/rotation and are cleared on sign-out or a different account binding.
+No new dependencies, Android permissions, rules, indexes, or migrations are needed.
+
+## Original baseline
+
 This document and [SCHEMA.md](SCHEMA.md) define contract baseline v1. Identity/group
 management and X01 now implement their listed services, repositories, codecs and
 seven callables. Expense, balance, settlement and history services implement their v1 interfaces.

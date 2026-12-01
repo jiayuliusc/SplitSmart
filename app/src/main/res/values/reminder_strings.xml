@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_intro">Payment reminders you have received. Amounts reflect what was owed when sent; check group balances for the current amount.</string>
+    <string name="reminders_empty">You have no payment reminders.</string>
+    <string name="reminder_send">Send reminder</string>
+    <string name="reminder_send_accessibility">Send a payment reminder to %1$s</string>
+    <string name="reminder_confirm">Send %1$s a reminder for %2$s in %3$s?</string>
+    <string name="reminder_cancel">Cancel</string>
+    <string name="reminder_sent">Reminder sent.</string>
+    <string name="reminder_retry">Retry reminder request</string>
+    <string name="reminder_group">Group: %1$s</string>
+    <string name="reminder_amount">Amount when sent: %1$s</string>
+    <string name="reminder_read">Read</string>
+    <string name="reminder_unread">Unread</string>
+    <string name="reminder_mark_read">Mark read</string>
+    <string name="reminder_mark_unread">Mark unread</string>
+    <string name="reminder_read_accessibility">Mark reminder from %1$s in %2$s as read</string>
+    <string name="reminder_unread_accessibility">Mark reminder from %1$s in %2$s as unread</string>
+</resources>

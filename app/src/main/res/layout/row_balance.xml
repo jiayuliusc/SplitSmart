@@ -7,5 +7,6 @@
         </LinearLayout>
         <TextView android:id="@+id/balance_member_amount" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:gravity="end" android:textColor="@color/balance_ink" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="20sp" app:autoSizeStepGranularity="1sp" />
     </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/balance_send_reminder" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/reminder_send" android:textAllCaps="false" android:visibility="gone" style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
     <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/balance_line" />
 </LinearLayout>

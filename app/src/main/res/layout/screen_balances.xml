@@ -39,6 +39,7 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/balances_add_expense" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/balances_add_expense" android:textAllCaps="false" android:letterSpacing="0" android:layout_marginTop="12dp" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/balances_note" android:textColor="@color/balance_muted" android:textSize="13sp" android:layout_marginTop="24dp" android:layout_marginBottom="8dp" />
             </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/reminder_send_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/reminder_retry" android:textAllCaps="false" android:visibility="gone" />
             <com.google.android.material.button.MaterialButton android:id="@+id/balances_refresh" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:text="@string/balances_refresh" android:textAllCaps="false" android:letterSpacing="0" android:layout_marginTop="16dp" />
         </LinearLayout>
     </LinearLayout>

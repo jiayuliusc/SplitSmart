@@ -106,6 +106,21 @@ export interface Settlement {
   readonly updatedAt: Timestamp;
 }
 
+/** Historical payment request; sending and read-state changes never affect the ledger. */
+export interface PaymentReminder {
+  readonly reminderId: string;
+  readonly senderId: string;
+  readonly recipientId: string;
+  readonly groupId: string;
+  readonly senderName: string;
+  readonly groupName: string;
+  readonly amountCents: Cents;
+  readonly currency: typeof CURRENCY;
+  readonly isRead: boolean;
+  readonly createdAt: Timestamp;
+  readonly updatedAt: Timestamp;
+}
+
 export interface LedgerSnapshot {
   readonly groupId: string;
   readonly revision: Revision;

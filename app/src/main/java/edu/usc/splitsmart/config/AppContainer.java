@@ -14,6 +14,7 @@ import edu.usc.splitsmart.service.identity.DefaultAuthService;
 import edu.usc.splitsmart.service.groups.DefaultGroupService;
 import edu.usc.splitsmart.service.groups.DefaultGroupUpdatesService;
 import edu.usc.splitsmart.service.settlements.DefaultSettlementService;
+import edu.usc.splitsmart.service.reminders.DefaultReminderService;
 
 /** Manual dependency wiring; add agreed repository/service instances as features arrive. */
 public final class AppContainer implements FeatureServices {
@@ -25,6 +26,7 @@ public final class AppContainer implements FeatureServices {
     private final SettlementService settlements;
     private final GroupUpdatesService groupUpdates;
     private final HistoryService history;
+    private final ReminderService reminders;
 
     AppContainer(Context context) {
         firebaseClients = new FirebaseClients(context);
@@ -37,6 +39,7 @@ public final class AppContainer implements FeatureServices {
             new FirebaseUserRepository(repositories), delivery);
         groups = new DefaultGroupService(new FirebaseGroupRepository(repositories), delivery);
         FirebaseExpenseRepository expenseRepo = new FirebaseExpenseRepository(repositories);
+        reminders = new DefaultReminderService(new FirebaseReminderRepository(repositories));
         expenses = new DefaultExpenseService(expenseRepo, expenseRepo, delivery);
         settlements = new DefaultSettlementService(new FirebaseSettlementRepository(repositories,expenseRepo),expenseRepo,delivery);
         groupUpdates = new DefaultGroupUpdatesService(new FirebaseGroupUpdatesRepository(repositories),delivery);
@@ -58,4 +61,5 @@ public final class AppContainer implements FeatureServices {
     @Override public SettlementService settlements() { return settlements; }
     @Override public GroupUpdatesService groupUpdates() { return groupUpdates; }
     @Override public HistoryService history() { return history; }
+    @Override public ReminderService reminders() { return reminders; }
 }
