@@ -17,6 +17,17 @@ export async function cleanupBatch(db: Firestore, groupId: string): Promise<bool
     const expenses = await tx.get(ref.collection("expenses").orderBy(FieldPath.documentId()).limit(200));
     const settlements = await tx.get(ref.collection("settlements").orderBy(FieldPath.documentId()).limit(200));
     const docs = [...expenses.docs, ...settlements.docs].slice(0, 200);
+    if (!docs.length) {
+      const bills = await tx.get(ref.collection("recurringBills").orderBy(FieldPath.documentId()).limit(1));
+      const bill = bills.docs[0];
+      if (bill) {
+        for (const name of ["occurrences", "segments"]) {
+          const children = await tx.get(bill.ref.collection(name).limit(200));
+          if (!children.empty) { docs.push(...children.docs); break; }
+        }
+        if (!docs.length) docs.push(bill);
+      }
+    }
     const now = Timestamp.now();
     if (docs.length === 0) {
       tx.delete(ref);

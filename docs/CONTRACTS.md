@@ -548,3 +548,54 @@ Historical incorrectly rounded percentage expenses are explicitly rejected as
 invalid ledger data, rather than silently changing existing obligations. Before
 any deployment containing such data, review and reconcile those records. No such
 deployment or migration was performed in this local feature work.
+
+
+## Recurring bill callables (additive)
+
+All requests retain `schemaVersion: 1` and `groupId`. Mutations add the existing
+UUID `requestId` and decimal-string `expectedRevision`; changes to an existing
+bill also require `billId` and decimal-string `expectedTemplateVersion`.
+
+| Callable | Additional request fields | Result value |
+| --- | --- | --- |
+| getRecurringBills | cursor (empty string for first page) | revision, bills, nextCursor |
+| getRecurringBillDetail | billId, cursor | revision, bill, occurrences, nextCursor |
+| createRecurringBill | draft, firstDueDate, frequency, timeZone | RecurringBill |
+| updateRecurringBill | defaultDraft | RecurringBill |
+| setRecurringBillState | action: PAUSE, RESUME, END | RecurringBill |
+| prepareRecurringOccurrence | scheduledDate | RecurringOccurrence |
+| skipRecurringOccurrence | scheduledDate | RecurringOccurrence |
+| postRecurringOccurrence | scheduledDate, reviewedDraft | existing Expense |
+
+Reads require a completed profile and active group membership. Every mutation is
+creator-only except creation, which any active member may perform. Server validation
+checks membership, state, dates/zone, template and group revisions, and existing
+expense split/money rules. First due dates must be today or later in the schedule's
+zone. Calendar comparisons use server time. Clients cannot supply a trusted clock.
+
+Preparing freezes the oldest due occurrence's defaults. Posting or skipping
+resolves that date and advances the schedule. Other due dates remain individually
+reviewable in order. Prepared defaults survive later template edits. Occurrence
+overrides do not change template defaults. A paused template permits its existing
+due backlog; an ended template rejects new preparation/posting. Resume excludes
+paused dates through the resume date. No automatic catch-up writes occur.
+
+Successful mutations return the existing mutation envelope with groupRevision and
+increment the shared group revision. New preparations increment templateVersion;
+preparing an already pending occurrence returns it without changing versions.
+All mutations use the existing durable receipts. Transport retries replay identical
+payloads; after a conflict, refresh and require a new confirmed action/new request
+ID. A resolved occurrence cannot be posted again with a different request ID.
+
+Posting reads the coherent financial ledger and atomically writes the ordinary
+expense, resolved occurrence, schedule progress, group revision and receipt.
+Its expense date is scheduledDate and its createdAt is actual posting time.
+Financial bounds and deterministic share calculations are unchanged. Expense IDs
+are namespaced hashes of group ID, bill ID and scheduled date. No callable invokes
+another callable; manual and recurring creates share a transaction-level expense
+planner. A failure preserves the pending occurrence and existing balances.
+
+Recurring navigation passes IDs only. The application uses the existing explicit
+Activity and account-scoped service/repository conventions. Schedules appear in
+neither history nor monthly totals until posted as expenses. Existing historical
+payment reminders keep their send-time snapshots independently of recurring bills.

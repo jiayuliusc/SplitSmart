@@ -57,6 +57,8 @@ public final class GroupDetailScreen extends ProtectedScreen {
             .putExtra(NavigationContract.GROUP_ID, id)));
         findViewById(R.id.groups_summary).setOnClickListener(v -> startActivity(new Intent(this, MonthlySummaryScreen.class)
             .putExtra(NavigationContract.GROUP_ID, id)));
+        findViewById(R.id.groups_recurring).setOnClickListener(v -> expenseLauncher.launch(new Intent(this, edu.usc.splitsmart.presentation.recurring.RecurringBillsScreen.class)
+            .putExtra(NavigationContract.GROUP_ID, id)));
         bindDraft(model, R.id.groups_name, "groupName");
         bindDraft(model, R.id.groups_description, "groupDescription");
         model.group.observe(this, group -> {

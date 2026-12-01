@@ -4,8 +4,8 @@ import {Expense, Settlement, LedgerResponse, GroupMutationResponse, DeletedRecor
 import {requireThat} from "../infrastructure/errors";
 import * as validate from "../infrastructure/validation";
 import {mutate} from "../infrastructure/receipts";
-import {readFinancialLedger, balances, expenseRecord, settlementRecord} from "../financial/ledger";
-import {computeShares} from "./shares";
+import {readFinancialLedger, balances, settlementRecord} from "../financial/ledger";
+import {planExpense} from "./create-plan";
 export {computeShares} from "./shares";
 export {expenseRecord} from "../financial/ledger";
 export type FinancialCall = "createExpense" | "updateExpense" | "deleteExpense" | "createSettlement" | "updateSettlement" | "deleteSettlement" | "getGroupLedger";
@@ -50,13 +50,9 @@ export async function handleExpenseCall(db: Firestore, _auth: Auth, actor: {uid:
         localDate: existing?.localDate ?? localDate, createdAt: existing ? new Timestamp(existing.createdAt.seconds, existing.createdAt.nanoseconds) : now, updatedAt: now};
       if (expense) {
         const input = draft as ReturnType<typeof validate.expenseDraft>;
-        requireThat(input.participantIds.every(uid => ledger.memberIds.includes(uid)), "VALIDATION", "All participants must be group members.", "participantIds");
-        requireThat(ledger.memberIds.includes(input.payerId), "VALIDATION", "Payer must be a group member.", "payerId");
-        const shares = computeShares(input.amountCents, input.participantIds, input.splitMethod, input.splitInputs);
-        stored = {...metadata, title: input.title, amountCents: Number(input.amountCents), payerId: input.payerId, participantIds: input.participantIds,
-          splitMethod: input.splitMethod, category: input.category, ...(input.note === undefined ? {} : {note: input.note}),
-          shares: shares.map(share => ({...share, amountCents: Number(share.amountCents)}))};
-        value = expenseRecord(ref.id, groupId, stored);
+        const plan = planExpense(ref.id, groupId, input, ledger.memberIds, metadata);
+        stored = plan.stored;
+        value = plan.value;
         expenses.push(value);
       } else {
         const input = draft as ReturnType<typeof validate.settlementDraft>;

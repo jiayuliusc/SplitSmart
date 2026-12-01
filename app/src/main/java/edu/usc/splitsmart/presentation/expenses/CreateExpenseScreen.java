@@ -16,8 +16,8 @@ import edu.usc.splitsmart.presentation.common.*;
 import edu.usc.splitsmart.presentation.navigation.NavigationContract;
 
 /** Expense editor with local, pre-save previews for equal, exact and percentage splits. */
-public final class CreateExpenseScreen extends ProtectedScreen {
-    private ExpenseViewModel model;
+public class CreateExpenseScreen extends ProtectedScreen {
+    protected ExpenseViewModel model;
     private String expenseId;
     private final List<MemberProfile> memberProfiles = new ArrayList<>();
     private final List<CheckBox> participantBoxes = new ArrayList<>();
@@ -26,15 +26,12 @@ public final class CreateExpenseScreen extends ProtectedScreen {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        screen(R.layout.screen_expense_create);
+        screen(editorLayout());
         String groupId = getIntent().getStringExtra(NavigationContract.GROUP_ID);
         if (groupId == null || !groupId.matches("[A-Za-z0-9_-]{1,128}")) {
             text(R.id.access_status, getString(R.string.groups_missing_scope));
             show(R.id.access_retry, false); show(R.id.access_logout, false); return;
         }
-        expenseId = getIntent().getStringExtra(NavigationContract.EXPENSE_ID);
-        if (expenseId != null && !expenseId.matches("[A-Za-z0-9_-]{1,128}")) { finish(); return; }
-
         expenseId = getIntent().getStringExtra(NavigationContract.EXPENSE_ID);
         if (expenseId != null && !expenseId.matches("[A-Za-z0-9_-]{1,128}")) { finish(); return; }
         model = new ViewModelProvider(this, new FeatureFactory(this, getIntent().getExtras(),
@@ -51,12 +48,7 @@ public final class CreateExpenseScreen extends ProtectedScreen {
         model.expense.observe(this, expense -> {
             if (expense == null || expenseId == null) return;
             model.initializeEditor(expense);
-            text(R.id.expense_title, model.draft("title", ""));
-            text(R.id.expense_amount, model.draft("amount", ""));
-            text(R.id.expense_note, model.draft("note", ""));
-            setupCategorySpinner();
-            setupSplitMethodSpinner();
-            renderMembers(model.members.getValue() == null ? List.of() : model.members.getValue());
+            renderDraft();
         });
         model.splitPreview.observe(this, this::renderPreview);
         model.splitValidation.observe(this, message -> {
@@ -82,9 +74,24 @@ public final class CreateExpenseScreen extends ProtectedScreen {
             finish();
         });
         updateSubmitState();
+        configureEditor(groupId);
         protect();
     }
 
+    protected int editorLayout() { return R.layout.screen_expense_create; }
+    protected void configureEditor(String groupId) { }
+    protected void renderDraft() {
+        text(R.id.expense_title, model.draft("title", ""));
+        text(R.id.expense_amount, model.draft("amount", ""));
+        text(R.id.expense_note, model.draft("note", ""));
+        setupCategorySpinner(); setupSplitMethodSpinner();
+        renderMembers(model.members.getValue() == null ? List.of() : model.members.getValue());
+    }
+    protected ExpenseDraft currentDraft() {
+        return ExpenseViewModel.draft(input(R.id.expense_title), input(R.id.expense_amount), payerId(),
+            selectedParticipantIds(), splitMethod(), splitInputs(),
+            (Category) ((Spinner) findViewById(R.id.expense_category_spinner)).getSelectedItem(), input(R.id.expense_note));
+    }
     private void restoreTextDrafts() {
         text(R.id.expense_title, model.draft("title", ""));
         text(R.id.expense_amount, model.draft("amount", ""));
@@ -240,7 +247,7 @@ public final class CreateExpenseScreen extends ProtectedScreen {
         } catch (IllegalArgumentException error) { model.clearSplitPreview(error.getMessage()); }
     }
 
-    private void submit() {
+    protected void submit() {
         if (!Boolean.TRUE.equals(model.splitValid.getValue())) { requestPreview(); return; }
         try {
             Category category = (Category) ((Spinner) findViewById(R.id.expense_category_spinner)).getSelectedItem();
@@ -294,7 +301,7 @@ public final class CreateExpenseScreen extends ProtectedScreen {
         updateSubmitState();
     }
 
-    private void updateSubmitState() {
+    protected void updateSubmitState() {
         View submit = findViewById(R.id.expense_submit);
         if (submit != null && model != null) submit.setEnabled(Boolean.TRUE.equals(model.splitValid.getValue())
             && !model.isBusy() && !model.pending() && model.ledger.getValue() != null);

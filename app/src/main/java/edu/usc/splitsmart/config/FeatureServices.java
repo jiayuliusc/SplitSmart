@@ -10,4 +10,5 @@ public interface FeatureServices extends IdentityGroupServices {
     SettlementService settlements();
     HistoryService history();
     ReminderService reminders();
+    RecurringBillService recurringBills();
 }

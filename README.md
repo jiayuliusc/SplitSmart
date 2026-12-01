@@ -2,9 +2,8 @@
 
 Native Android app for Team 9 (Salmon Noodles), on contract baseline v1.
 Implemented features include user/group management, X01 password reset, expense
-creation/editing/deletion with an equal-split UI, group balances, and recorded
-offline settlement creation/editing/deletion. Exact and
-percentage splitting calculations exist; their input/preview UI remains unfinished.
+creation/editing/deletion with equal, exact, and percentage split entry and previews,
+group balances, and recorded offline settlement creation/editing/deletion.
 
 Open a group and select **View balances** for your total to pay, total to receive,
 and net balance with each other member. Balances include expenses and existing
@@ -27,6 +26,37 @@ and read/unread state. **Mark read** and **Mark unread** persist in Firestore.
 Refresh or reopen the inbox to receive new reminders. Sending a reminder never
 changes balances. Historical amounts and labels remain unchanged after payment,
 renaming, or group deletion. Only the recipient can view or mark their reminders.
+
+**Recurring bills** are available from each group. Save a weekly or monthly bill
+with a first due date, time zone, default amount, payer, participants, and split.
+The next three dates and each person's share are previewed before saving. Monthly
+schedules keep their original day, using the last day of shorter months.
+
+When due, the creator opens **Review bill**, adjusts this occurrence if needed,
+and selects **Post expense**. Schedules alone create no debt. A posted bill is an
+ordinary expense dated to its scheduled occurrence; balances, history and monthly
+summaries update through the existing ledger. Retried or concurrent posts cannot
+create a second expense for that occurrence. Default edits apply to bills that
+have not been prepared for review. Posting transfers no money.
+
+Group members can view schedules; only their creator can edit, post, skip, pause,
+resume or end them. Pause preserves existing due bills and excludes dates while
+paused; resume starts future dates after the resume date. Ending a schedule skips
+unresolved occurrences and preserves posted expenses. Deleting a posted expense
+does not regenerate its bill. Due status refreshes when reopening the screen,
+refreshing it, or crossing the schedule's date boundary while the screen is open.
+There are no recurring-bill push notifications or automatic postings.
+
+The focused two-account UI test creates a rent schedule, recreates the draft form,
+checks that no expense exists before review, posts an occurrence with an override,
+checks the unchanged defaults and member permissions, and exercises pause/resume:
+
+```bash
+./gradlew :app:connectedLocalDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=edu.usc.splitsmart.recurring.RecurringBillsScreenTest
+```
+
+Screenshots are written as `recurring-*.png` under the local app's external files
+directory and copied to the device Download directory for inspection after tests. Calendar boundary and concurrency cases run in the unit/emulator tests.
 
 For a reproducible two-account reminder demo, start Firebase emulators and an API
 35 Android Virtual Device, then run:
@@ -324,7 +354,8 @@ All packages are under `app/src/main/java/edu/usc/splitsmart/`.
 See [architecture](docs/ARCHITECTURE.md), [v1 schema](docs/SCHEMA.md),
 [v1 contracts](docs/CONTRACTS.md), [source decisions](docs/DESIGN_DECISIONS.md),
 and [verification results](docs/VERIFICATION.md). Identity/group implementations now use the shared domain types and callable
-payloads. Financial interfaces remain unimplemented. See
+payloads. Expenses, balances, settlements, history, reminders and recurring bills
+use the shared services and trusted callables. See
 [the feature map](docs/USER_GROUP_IMPLEMENTATION.md) for screens, layers and tests.
 
 Check shared JSON compatibility in both languages:
@@ -355,7 +386,7 @@ implemented calculator tests. CI runs the Java and TypeScript compatibility chec
 | No connected devices | Start an AVD, wait for the home screen, and inspect `adb devices`. If several devices are attached, disconnect extras or set `ANDROID_SERIAL` to the intended AVD. |
 | Test fails because a user is signed in | The diagnostic expects a signed-out start. Sign out in the local app, or clear only this local app's data with `adb shell pm clear edu.usc.splitsmart.local`, then rerun. |
 | Cloud tasks unavailable | Intentional: configure `cloud.properties` and opt in with `-PenableCloud=true`; do not modify the local flavor. |
-| Missing groups or identity endpoints | Start the emulators, finish profile registration, and verify seven identity/group callables are loaded. Financial endpoints remain unimplemented. |
+| Missing groups or identity endpoints | Start the emulators, finish profile registration, and verify seven identity/group callables are loaded. Verify the financial and recurring callable exports are loaded too. |
 
 The diagnostic checks one fresh read. The feature suites additionally exercise
 authentication, privacy, contention, receipts and cleanup. See the verification
@@ -372,10 +403,9 @@ overpayments, stale revisions and unauthorized edits independently of the contro
 This records a payment already made; it transfers no money.
 
 The same page lists expenses and opens their details. **Edit expense** reuses the
-expense form; creator-only deletion is retained. Exact-split expense edits retain
-their original total/participants/shares; percentage edits retain participants and
-percentages while permitting total changes. Full exact/percentage split-entry UI
-remains separate work. Saving or deleting returns to updated balances with no
+expense form; creator-only deletion is retained. Expense edits initialize with their saved
+participants and split inputs. Equal, exact, and percentage split entry include
+per-person previews and validate the edited shares before saving. Saving or deleting returns to updated balances with no
 manual refresh. Changes from another foreground client also invalidate the open
 page through the member-authorized group revision listener.
 
